@@ -2,11 +2,15 @@
 
 **A physical status board for your Claude Code sessions.**
 
+![AgentDeck: 8 pads, 8 Claude Code sessions, one glance](docs/images/hero.png)
+
+*An illustration of the pad and button mapping, not a photo of the unit.*
+
 AgentDeck turns the top control section of an AKAI MPK Mini Mk4 — 8 RGB pads, a
 push-encoder, and a transport strip — into an always-on dashboard for up to 8
 parallel Claude Code sessions. Glance at your desk to see which session is
 thinking, which one's running a tool, and which one is stuck waiting on you.
-Press a pad to jump straight to it. Hit a transport button to accept or reject
+Hold a pad to jump straight to it. Hit a transport button to accept or reject
 a permission prompt without ever touching the keyboard.
 
 No MPK on your desk? AgentDeck ships a full native macOS menu bar widget that
@@ -16,7 +20,7 @@ one-tap accept/reject — so the software half is a complete product on its own.
 <p align="center">
   <img src="https://img.shields.io/badge/platform-macOS-black" alt="macOS" />
   <img src="https://img.shields.io/badge/python-3.9%2B-blue" alt="Python 3.9+" />
-  <img src="https://img.shields.io/badge/swift-5-orange" alt="Swift 5" />
+  <img src="https://img.shields.io/badge/swift-6-orange" alt="Swift 6" />
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" />
 </p>
 
@@ -33,8 +37,8 @@ awareness off the screen entirely: 8 pads, 8 sessions, one glance.
 - **Ambient status** — every pad is always lit to reflect its session's state:
   idle, thinking, running a tool, waiting on you, done, or errored.
 - **Attention** — a session that needs a decision makes its pad blink.
-- **Glance** — press the blinking pad; a notification (or the widget's peek)
-  shows exactly what it's asking, and raises that session's window.
+- **Glance** — tap the blinking pad to focus it, or hold it to bring up that
+  session's window. The widget's peek shows exactly what it is asking.
 - **Decide** — dedicated transport buttons act as global Accept / Allow
   Always / Reject for whichever session is focused. No keyboard required.
 
@@ -98,7 +102,7 @@ dependency. Sections below are marked accordingly.
 ### 1. Clone and set up the daemon (required)
 
 ```bash
-git clone <this-repo-url> agentdeck
+git clone https://github.com/ictashik/AgentDeck.git agentdeck
 cd agentdeck
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -151,7 +155,12 @@ directly in Xcode (`File → Open` on `widget/`) if you want to debug
 interactively. It's a `LSUIElement` agent app (no Dock icon) that sits fused
 to the notch as a slim pill of 8 dots, one per slot, exactly mirroring the
 physical pad layout. Hover to peek at whatever needs attention, click to
-expand the full session list, right-click for **Launch at Login** / Quit.
+expand the pad grid and the Allow / Always / Deny buttons, right-click for
+**Launch at Login** / Quit.
+
+![The widget, expanded from the notch](docs/images/widget.png)
+
+*The widget, redrawn from its SwiftUI layout.*
 
 Move the built `.app` into `/Applications` (or `~/Applications`) before
 turning on Launch at Login, so `SMAppService` tracks a stable path across
@@ -184,20 +193,21 @@ To pin a repo to a specific slot ahead of time instead:
 .venv/bin/python tools/assign_slot.py <slot 1-8> /path/to/repo --label short-name
 ```
 
-To free a slot: hold **Record**, then press the pad within ~2.5s (or
-right-click → **Unbind** in the widget). This raises the app one last time,
+To free a slot: press **Record**, then the pad within 2.5 s (or right-click →
+**Unbind** in the widget). Record also denies a permission the focused session
+is waiting on. This raises the app one last time,
 then unassigns it.
 
 ---
 
 ## Requirements
 
-- macOS (uses AppleScript/System Events for window raising, `SMAppService`
-  for login items, and `NSScreen` notch geometry — this project is not
-  cross-platform).
+- macOS, 14 or later for the widget (it uses AppleScript/System Events for
+  window raising, `SMAppService` for login items, and `NSScreen` notch
+  geometry — this project is not cross-platform).
 - Python 3.9+.
-- Swift 5 / Xcode command line tools, only if you're building the widget
-  from source (`xcode-select --install` if you don't already have them).
+- Swift 6 (Xcode 16 command line tools or newer), only if you're building the
+  widget from source (`xcode-select --install` if you don't already have them).
 - An AKAI MPK Mini Mk4, entirely optional, for the physical control surface.
 
 ---
